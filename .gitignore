@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.env
+*.key
+*.pem
+.venv/
+venv/
+.idea/
+.vscode/
+.DS_Store
+trades.xlsx

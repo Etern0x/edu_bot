@@ -58,14 +58,21 @@ API_SECRET = os.getenv("BYBIT_API_SECRET") or ""
 TESTNET = os.getenv("BYBIT_TESTNET", "1") not in ("0", "false", "False", "")
 DEMO = os.getenv("BYBIT_DEMO", "0") not in ("0", "false", "False", "")
 DRY_RUN = os.getenv("DRY_RUN", "1") not in ("0", "false", "False", "")
+# Региональная площадка: com (глобальная), eu (Bybit EU), kz, nl, com.hk.
+# Ключи одной площадки не работают на другой — аккаунт на bybit.eu требует tld=eu.
+TLD = os.getenv("BYBIT_TLD", "com")
 
 HAVE_KEYS = bool(API_KEY and API_SECRET)
 
 
 def net_name():
     if DEMO:
-        return "DEMO (api-demo.bybit.com, реальные данные, виртуальные деньги)"
-    return "TESTNET" if TESTNET else "MAINNET"
+        base = f"DEMO (api-demo.bybit.{TLD}, реальные данные, виртуальные деньги)"
+    elif TESTNET:
+        base = f"TESTNET (api-testnet.bybit.{TLD})"
+    else:
+        base = f"MAINNET (api.bybit.{TLD})"
+    return base
 
 
 def init_session():
@@ -74,6 +81,8 @@ def init_session():
     demo=True — Demo Trading: боевые рыночные данные, виртуальные средства.
     """
     kwargs = {"api_key": API_KEY or None, "api_secret": API_SECRET or None, "timeout": 10}
+    if TLD != "com":
+        kwargs["tld"] = TLD
     if DEMO:
         kwargs["demo"] = True
     else:
